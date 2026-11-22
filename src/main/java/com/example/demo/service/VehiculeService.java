@@ -16,8 +16,14 @@ import com.example.demo.repository.AgenceRepository;
 import com.example.demo.repository.EquipementRepository;
 import com.example.demo.repository.VehiculeRepository;
 
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -117,5 +123,34 @@ public class VehiculeService {
 		return agenceRepository.findById(agenceDto.getIdAgence())
 				.orElseThrow(() -> new ResourceNotFoundException(
 						"Agence not found with id: " + agenceDto.getIdAgence()));
+	}
+
+	/**
+	 * Question 1 : actualise l'état des véhicules.
+	 * Démarre 5 secondes après le lancement de l'application, puis se répète
+	 * toutes les 60 secondes.
+	 */
+	@Scheduled(initialDelay = 5000, fixedDelay = 60000)
+	public void actualiserEtatVehicules() {
+		List<Vehicule> vehicules = vehiculeRepository.findAll();
+		long total = vehicules.size();
+		String dateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+		log.info("=== Actualisation des véhicules ===");
+		log.info("Nombre total de véhicules enregistrés : {}", total);
+		log.info("Date et heure de l'actualisation : {}", dateTime);
+	}
+
+	/**
+	 * Question 3 : génère un rapport périodique des véhicules.
+	 * S'exécute tous les lundis à 09h00.
+	 */
+	@Scheduled(cron = "0 0 9 ? * MON")
+	public void genererRapportVehicules() {
+		List<Vehicule> vehicules = vehiculeRepository.findAll();
+		long total = vehicules.size();
+		String dateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+		log.info("=== Rapport périodique des véhicules (lundi 09h00) ===");
+		log.info("Nombre total de véhicules : {}", total);
+		log.info("Date et heure du rapport : {}", dateTime);
 	}
 }

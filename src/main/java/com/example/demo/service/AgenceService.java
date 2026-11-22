@@ -12,8 +12,14 @@ import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.AgenceRepository;
 import com.example.demo.repository.VehiculeRepository;
 
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -79,5 +85,19 @@ public class AgenceService {
 	private Agence getEntity(Long id) {
 		return agenceRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Agence not found with id: " + id));
+	}
+
+	/**
+	 * Question 2 : suit le nombre d'agences.
+	 * S'exécute avec un délai de 2 minutes après la fin de chaque exécution.
+	 */
+	@Scheduled(fixedDelay = 120000)
+	public void suivreNombreAgences() {
+		List<Agence> agences = agenceRepository.findAll();
+		long total = agences.size();
+		String dateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+		log.info("=== Suivi des agences ===");
+		log.info("Nombre total d'agences enregistrées : {}", total);
+		log.info("Date et heure de la vérification : {}", dateTime);
 	}
 }
