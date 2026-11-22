@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.VehiculeDTO;
+import com.example.demo.entity.Vehicule;
 import com.example.demo.enums.StatutVehicule;
 import com.example.demo.service.VehiculeService;
 
@@ -60,5 +61,21 @@ public class VehiculeController {
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
 		vehiculeService.delete(id);
 		return ResponseEntity.noContent().build();
+	}
+
+	/**
+	 * Scénario 3 : affecte un équipement à un véhicule.
+	 */
+	@PutMapping("/{idVehicule}/equipements/{idEquipement}")
+	public Vehicule affecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+		return vehiculeService.affecterEquipement(idVehicule, idEquipement);
+	}
+
+	/**
+	 * Scénario 3 : désaffecte un équipement d'un véhicule.
+	 */
+	@DeleteMapping("/{idVehicule}/equipements/{idEquipement}")
+	public Vehicule desaffecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+		return vehiculeService.desaffecterEquipement(idVehicule, idEquipement);
 	}
 }

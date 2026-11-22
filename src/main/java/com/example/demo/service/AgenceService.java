@@ -7,8 +7,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.dto.AgenceDTO;
 import com.example.demo.entity.Agence;
+import com.example.demo.entity.Vehicule;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.AgenceRepository;
+import com.example.demo.repository.VehiculeRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class AgenceService {
 
 	private final AgenceRepository agenceRepository;
+	private final VehiculeRepository vehiculeRepository;
 
 	@Transactional(readOnly = true)
 	public List<AgenceDTO> findAll() {
@@ -42,6 +45,22 @@ public class AgenceService {
 				.telephone(dto.getTelephone())
 				.build();
 		return AgenceDTO.from(agenceRepository.save(agence));
+	}
+
+	/**
+	 * Scénario 1 : crée une agence et affecte chacun de ses véhicules à cette agence.
+	 * L'agence est persistée d'abord (pour obtenir un ID généré), puis chaque
+	 * véhicule se voit assigner cette agence avant d'être enregistré.
+	 */
+	public Agence ajouterAgenceEtAffecterVehicules(Agence agence) {
+		Agence agenceSauvee = agenceRepository.save(agence);
+		if (agence.getVehicules() != null) {
+			for (Vehicule vehicule : agence.getVehicules()) {
+				vehicule.setAgence(agenceSauvee);
+				vehiculeRepository.save(vehicule);
+			}
+		}
+		return agenceSauvee;
 	}
 
 	public AgenceDTO update(Long id, AgenceDTO dto) {

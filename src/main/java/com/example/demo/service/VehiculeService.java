@@ -8,10 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.dto.AgenceDTO;
 import com.example.demo.dto.VehiculeDTO;
 import com.example.demo.entity.Agence;
+import com.example.demo.entity.Equipement;
 import com.example.demo.entity.Vehicule;
 import com.example.demo.enums.StatutVehicule;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.AgenceRepository;
+import com.example.demo.repository.EquipementRepository;
 import com.example.demo.repository.VehiculeRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ public class VehiculeService {
 
 	private final VehiculeRepository vehiculeRepository;
 	private final AgenceRepository agenceRepository;
+	private final EquipementRepository equipementRepository;
 
 	@Transactional(readOnly = true)
 	public List<VehiculeDTO> findAll() {
@@ -75,6 +78,31 @@ public class VehiculeService {
 
 	public void delete(Long id) {
 		vehiculeRepository.delete(getEntity(id));
+	}
+
+	/**
+	 * Scénario 3 : affecte un équipement à un véhicule (relation @ManyToMany).
+	 * Les deux entités doivent déjà exister en base de données.
+	 */
+	public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+		Vehicule vehicule = getEntity(idVehicule);
+		Equipement equipement = equipementRepository.findById(idEquipement)
+				.orElseThrow(() -> new ResourceNotFoundException("Equipement not found with id: " + idEquipement));
+		if (!vehicule.getEquipements().contains(equipement)) {
+			vehicule.getEquipements().add(equipement);
+		}
+		return vehiculeRepository.save(vehicule);
+	}
+
+	/**
+	 * Scénario 3 : désaffecte un équipement d'un véhicule (relation @ManyToMany).
+	 */
+	public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+		Vehicule vehicule = getEntity(idVehicule);
+		Equipement equipement = equipementRepository.findById(idEquipement)
+				.orElseThrow(() -> new ResourceNotFoundException("Equipement not found with id: " + idEquipement));
+		vehicule.getEquipements().remove(equipement);
+		return vehiculeRepository.save(vehicule);
 	}
 
 	private Vehicule getEntity(Long id) {

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.AgenceDTO;
+import com.example.demo.entity.Agence;
 import com.example.demo.service.AgenceService;
 
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,15 @@ public class AgenceController {
 	@PostMapping
 	public ResponseEntity<AgenceDTO> create(@RequestBody AgenceDTO dto) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(agenceService.create(dto));
+	}
+
+	/**
+	 * Scénario 1 : crée une agence et affecte ses véhicules à cette agence en une
+	 * seule requête.
+	 */
+	@PostMapping("/avec-vehicules")
+	public ResponseEntity<Agence> ajouterAgenceEtAffecterVehicules(@RequestBody Agence agence) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(agenceService.ajouterAgenceEtAffecterVehicules(agence));
 	}
 
 	@PutMapping("/{id}")
