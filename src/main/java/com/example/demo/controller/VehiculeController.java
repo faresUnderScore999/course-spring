@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.VehiculeDTO;
@@ -45,6 +47,38 @@ public class VehiculeController {
 	@GetMapping("/agence/{idAgence}")
 	public List<VehiculeDTO> getByAgence(@PathVariable Long idAgence) {
 		return vehiculeService.findByAgence(idAgence);
+	}
+
+	/* --- Ateliers Keywords (scénarios 1, 5, 8, 11, 17) --- */
+
+	/** Scénario 1 : véhicules d'une marque précise. */
+	@GetMapping("/marque/{marque}")
+	public List<VehiculeDTO> getByMarque(@PathVariable String marque) {
+		return vehiculeService.findByMarque(marque);
+	}
+
+	/** Scénario 5 : véhicules dont la marque contient une chaîne. */
+	@GetMapping("/marque/contains/{marque}")
+	public List<VehiculeDTO> getByMarqueContaining(@PathVariable String marque) {
+		return vehiculeService.findByMarqueContaining(marque);
+	}
+
+	/** Scénario 8 : véhicules dont le tarif journalier est supérieur à un montant. */
+	@GetMapping("/tarif/superieur/{tarif}")
+	public List<VehiculeDTO> getByTarifJournalierGreaterThan(@PathVariable BigDecimal tarif) {
+		return vehiculeService.findByTarifJournalierGreaterThan(tarif);
+	}
+
+	/** Scénario 11 : véhicules d'une marque donnée ET d'un statut donné. */
+	@GetMapping("/recherche")
+	public List<VehiculeDTO> getByMarqueAndStatut(@RequestParam String marque, @RequestParam StatutVehicule statut) {
+		return vehiculeService.findByMarqueAndStatut(marque, statut);
+	}
+
+	/** Scénario 17 : véhicules disponibles classés par tarif croissant. */
+	@GetMapping("/disponibles/tarif-croissant")
+	public List<VehiculeDTO> getVehiculesDisponiblesParTarifCroissant() {
+		return vehiculeService.findVehiculesDisponiblesParTarifCroissant();
 	}
 
 	@PostMapping

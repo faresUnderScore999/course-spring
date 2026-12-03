@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -53,6 +54,34 @@ public class VehiculeService {
 		return vehiculeRepository.findByAgence_IdAgence(idAgence).stream().map(VehiculeDTO::from).toList();
 	}
 
+
+	/* --- Ateliers Keywords (scénarios 1, 5, 8, 11, 17) --- */
+
+	@Transactional(readOnly = true)
+	public List<VehiculeDTO> findByMarque(String marque) {
+		return vehiculeRepository.findByMarque(marque).stream().map(VehiculeDTO::from).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<VehiculeDTO> findByMarqueContaining(String marque) {
+		return vehiculeRepository.findByMarqueContaining(marque).stream().map(VehiculeDTO::from).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<VehiculeDTO> findByTarifJournalierGreaterThan(BigDecimal tarif) {
+		return vehiculeRepository.findByTarifJournalierGreaterThan(tarif).stream().map(VehiculeDTO::from).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<VehiculeDTO> findByMarqueAndStatut(String marque, StatutVehicule statut) {
+		return vehiculeRepository.findByMarqueAndStatut(marque, statut).stream().map(VehiculeDTO::from).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<VehiculeDTO> findVehiculesDisponiblesParTarifCroissant() {
+		return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE)
+			.stream().map(VehiculeDTO::from).toList();
+	}
 	public VehiculeDTO create(VehiculeDTO dto) {
 		Vehicule vehicule = Vehicule.builder()
 				.immatriculation(dto.getImmatriculation())
