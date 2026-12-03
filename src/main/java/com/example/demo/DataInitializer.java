@@ -52,8 +52,10 @@ public class DataInitializer {
             }
 
             if (vehiculeRepository.count() == 0) {
-                Agence sfax = agenceRepository.findByVille("Sfax").orElseThrow();
-                Agence tunis = agenceRepository.findByVille("Tunis").orElseThrow();
+                Agence sfax = agenceRepository.findByVille("Sfax").stream().findFirst()
+                        .orElseThrow(() -> new IllegalStateException("Agence Sfax introuvable"));
+                Agence tunis = agenceRepository.findByVille("Tunis").stream().findFirst()
+                        .orElseThrow(() -> new IllegalStateException("Agence Tunis introuvable"));
 
                 List<Vehicule> vehicules = List.of(
                         // Scénario 1 & 5 : marque Toyota
