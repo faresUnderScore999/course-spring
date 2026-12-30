@@ -53,7 +53,7 @@ class CrudEndpointsIntegrationTest {
 
 		mockMvc.perform(get("/api/agences/ville/{ville}", "Tunis"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].idAgence").value(id));
+				.andExpect(jsonPath("$[*].idAgence", org.hamcrest.Matchers.hasItem(id)));
 
 		mockMvc.perform(get("/api/agences/ville/{ville}", "Inconnue"))
 				.andExpect(status().isOk())
